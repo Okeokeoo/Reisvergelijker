@@ -266,18 +266,29 @@
     ]
   ],
   "testAnchors": {
-    "Fatima": [
-      -8.681279,
-      39.628799
+    "Fátima": [
+      [
+        -8.681279,
+        39.628799
+      ]
     ],
     "Alverca": [
-      -9.05511,
-      38.888021
+      [
+        -9.05511,
+        38.888021
+      ],
+      [
+        -9.055527,
+        38.886828
+      ]
     ],
     "Carvalhos": [
-      -8.580807,
-      41.019261
+      [
+        -8.580807,
+        41.019261
+      ]
     ]
   },
-  "testAnchorsNote": "Candidate tariff endpoints inferred from supplied ORS tests; not independently verified."
+  "testAnchorsNote": "Observed ORS boundaries, provisional tariff endpoint labels; reverse direction not independently checked.",
+  "candidateDistanceToleranceKm": 6
 }
