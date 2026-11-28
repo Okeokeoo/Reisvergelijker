@@ -71,34 +71,25 @@ module.exports = async function(req,res) {
     const p=f.properties;
     const coords=f.geometry.coordinates;
 
-const tollSections = (p.extras?.tollways?.values || [])
-  .filter(v => v[2] === 1)
-  .map(v => ({
-    start: coords[v[0]],
-    end: coords[v[1]]
-  }));
-
-return res.json({
-  distanceKm: p.summary.distance / 1000,
-  tollSections,
-  tollways: p.extras?.tollways?.summary
-});
-    
-    return res.json({
-      status:'unverified-route',
-      total:null,
-      year:db.year,
-      summary:p.summary,
-      tollways:p.extras?.tollways??null,
-      steps:p.segments.flatMap(s=>s.steps.map(t=>({
-        name:t.name,
-        instruction:t.instruction,
-        distance:t.distance,
-        start:coords[t.way_points[0]],
-        end:coords[t.way_points[1]]
-      }))),
-      note:'Route matching not implemented; no automatic toll quote.'
-    });
+    const extra = p.extras?.tollways;
+    const tollSections = (extra?.values || []).filter(v => v[2] === 1).map(v => ({start:coords[v[0]],end:coords[v[1]]}));
+    const base = {year:db.year,distanceKm:p.summary.distance/1000,tollSections,tollways:extra?.summary};
+    const near = (a,b) => Math.hypot((a[0]-b[0])*85,(a[1]-b[1])*111) < 0.3;
+    const anchors = db.testAnchors || {};
+    const identify = point => Object.keys(anchors).find(k=>near(point,anchors[k]));
+    if (tollSections.length === 1 && extra?.values?.every(v=>v[2]===0||v[2]===1)) {
+      const from=identify(tollSections[0].start), to=identify(tollSections[0].end);
+      const chain=db.segments.filter(r=>r[0]!=='5');
+      const nodes=[chain[0][1],...chain.map(r=>r[2])];
+      const i=nodes.indexOf(from==='Fatima'?'Fátima':from), j=nodes.indexOf(to==='Fatima'?'Fátima':to);
+      if(i>=0 && j>=0 && i!==j) {
+        const rows=chain.slice(Math.min(i,j),Math.max(i,j));
+        const km=rows.reduce((s,r)=>s+r[3],0);
+        const actual=extra.summary?.find(r=>r.value===1)?.distance/1000;
+        if(Number.isFinite(actual)&&Math.abs(actual-km)<3) return res.json({...base,status:'candidate-a1',total:null,candidateTotal:rows.reduce((s,r)=>s+r[3+cls],0)/100,segments:rows.map(r=>r[0]),from,to,routeVerified:false,note:'Candidate only; verify tariff endpoints and route against official data.'});
+      }
+    }
+    return res.json({...base,status:'unverified-route',total:null,routeVerified:false});
 
   }catch{
     return res.status(502).json({
