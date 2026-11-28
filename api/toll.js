@@ -71,6 +71,19 @@ module.exports = async function(req,res) {
     const p=f.properties;
     const coords=f.geometry.coordinates;
 
+const tollSections = (p.extras?.tollways?.values || [])
+  .filter(v => v[2] === 1)
+  .map(v => ({
+    start: coords[v[0]],
+    end: coords[v[1]]
+  }));
+
+return res.json({
+  distanceKm: p.summary.distance / 1000,
+  tollSections,
+  tollways: p.extras?.tollways?.summary
+});
+    
     return res.json({
       status:'unverified-route',
       total:null,
