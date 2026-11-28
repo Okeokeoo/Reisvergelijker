@@ -76,7 +76,7 @@ module.exports = async function(req,res) {
     const base = {year:db.year,distanceKm:p.summary.distance/1000,tollSections,tollways:extra?.summary};
     const near = (a,b) => Math.hypot((a[0]-b[0])*85,(a[1]-b[1])*111) < 0.3;
     const anchors = db.testAnchors || {};
-    const identify = point => Object.keys(anchors).find(k=>near(point,anchors[k]));
+    const identify = point => Object.keys(anchors).find(k=>anchors[k].some(anchor=>near(point,anchor)));
     if (tollSections.length === 1 && extra?.values?.every(v=>v[2]===0||v[2]===1)) {
       const from=identify(tollSections[0].start), to=identify(tollSections[0].end);
       const chain=db.segments.filter(r=>r[0]!=='5');
@@ -86,7 +86,7 @@ module.exports = async function(req,res) {
         const rows=chain.slice(Math.min(i,j),Math.max(i,j));
         const km=rows.reduce((s,r)=>s+r[3],0);
         const actual=extra.summary?.find(r=>r.value===1)?.distance/1000;
-        if(Number.isFinite(actual)&&Math.abs(actual-km)<3) return res.json({...base,status:'candidate-a1',total:null,candidateTotal:rows.reduce((s,r)=>s+r[3+cls],0)/100,segments:rows.map(r=>r[0]),from,to,routeVerified:false,note:'Candidate only; verify tariff endpoints and route against official data.'});
+        if(Number.isFinite(actual)&&Math.abs(actual-km)<=db.candidateDistanceToleranceKm) return res.json({...base,status:'candidate-a1',total:null,candidateTotal:rows.reduce((s,r)=>s+r[3+cls],0)/100,segments:(i<j?rows:[...rows].reverse()).map(r=>r[0]),tariffDistanceKm:km,tollDistanceKm:actual,distanceDifferenceKm:Number(Math.abs(actual-km).toFixed(3)),from,to,routeVerified:false,note:'Candidate only; verify tariff endpoints and route against official data.'});
       }
     }
     return res.json({...base,status:'unverified-route',total:null,routeVerified:false});
