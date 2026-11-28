@@ -1,1 +1,1 @@
-# Reisvergelijker-
+Upload all files and the api folder to the root of the existing GitHub repository. Vercel preset Other. Environment variable Reisvergelijker contains the ORS key, server-side only. Redeploy. ORS uses city centre coordinates and modeled driving time, not future traffic. Other prices and tolls remain estimates. Public endpoint consumes ORS quota; add rate limiting before wider sharing. Test Fatima–Lisboa and check ORS route label. No live integration test performed.
