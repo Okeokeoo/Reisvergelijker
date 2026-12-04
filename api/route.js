@@ -1,4 +1,5 @@
 module.exports = async function(req,res){
+   if (!require('../lib/auth').guard(req,res)) return;
  if(req.method!=='GET') return res.status(405).end();
  const parse=v=>{if(typeof v!=='string')return null;const p=v.split(',').map(Number);return p.length===2&&p.every(Number.isFinite)&&p[0]>=-10&&p[0]<=-6&&p[1]>=36&&p[1]<=43?p:null};
  const a=parse(req.query.a),b=parse(req.query.b),key=process.env.Reisvergelijker;
