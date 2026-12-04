@@ -1,6 +1,7 @@
 let cache = null;
 
 module.exports = async function (req, res) {
+    if (!require('../lib/auth').guard(req,res)) return;
   const url = "https://precoscombustiveis.dgeg.gov.pt/api/PrecoComb/GetDadosPosto?id=94703";
 
   if (cache && Date.now() - cache.time < 3600000) {
