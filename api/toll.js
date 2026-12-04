@@ -1,6 +1,7 @@
 const db = require('../data/tolls-2026.json');
 
 module.exports = async function(req,res) {
+    if (!require('../lib/auth').guard(req,res)) return;
   if(req.method !== 'GET') return res.status(405).end();
 
   const cls = Number(req.query.class || 1);
