@@ -1,0 +1,17 @@
+{
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/api/app"
+    },
+    {
+      "source": "/index.html",
+      "destination": "/api/app"
+    }
+  ],
+  "functions": {
+    "api/app.js": {
+      "includeFiles": "index.html"
+    }
+  }
+}
