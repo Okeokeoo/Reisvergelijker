@@ -10,6 +10,6 @@ module.exports=async(req,res)=>{
  if(entry.count>=5){res.setHeader('Retry-After','900');return res.status(429).send('Te veel pogingen. Probeer over 15 minuten opnieuw.');}
  entry.count++;attempts.set(ip,entry);
  const body=typeof req.body==='string'?Object.fromEntries(new URLSearchParams(req.body)):req.body;
- if(!/^\d{7}$/.test(String(body?.password||''))||!equal(body.password,process.env.APP_PASSWORD))return res.redirect(303,'/?error=1');
+ if(!/^\d{6}$/.test(String(body?.password||''))||!equal(body.password,process.env.APP_PASSWORD))return res.redirect(303,'/?error=1');
  attempts.delete(ip);res.setHeader('Set-Cookie',cookie());return res.redirect(303,'/');
 };
